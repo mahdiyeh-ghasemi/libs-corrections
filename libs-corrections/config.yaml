@@ -1,0 +1,55 @@
+# تنظیمات خط لوله LIBS؛ هر بخش را با enabled روشن/خاموش کنید.
+dark_response:
+  enabled: false
+  dark_file: null          # CSV دو ستونه: wavelength, dark
+  response_file: null      # CSV دو ستونه: wavelength, R(λ)
+
+wavelength_calibration:
+  enabled: false
+  measured_lines_nm: []
+  true_lines_nm: []
+  order: 1
+
+averaging:
+  outlier_method: mad      # mad (مقاوم، پیشنهادی) | sigma | grubbs | none
+  k: 3.5
+  alpha: 0.05
+
+smoothing:
+  enabled: true
+  window: 7
+  order: 3
+
+baseline:
+  enabled: true
+  lam: 100000                 # بزرگ‌تر = خط پایه هموارتر
+  p: 0.01
+
+peaks:
+  min_snr: 5.0
+  instrument_fwhm_nm: 0.05
+  cluster_nm: 0.6
+  half_window_nm: 0.6
+
+deconvolution:
+  enabled: false
+  fwhm_nm: 0.05
+  n_iter: 30
+
+self_absorption:
+  enabled: false           # نیاز به ستون‌های stark_w_nm و sa_alpha در جدول خطوط
+
+plasma:
+  lines_file: data/nist_lines.csv
+  match_tol_nm: 0.05
+  compute_temperature: true
+  ne_cm3: null             # اگر ندهید، از پهنای Hα (در صورت وجود) حساب می‌شود
+  use_halpha: true
+  T_K: null
+  saha_boltzmann_element: null   # مثلاً Fe
+  mcwhirter_dE_eV: null
+
+normalization:
+  enabled: false
+  mode: area               # area | max | ref_line
+  ref_line_nm: null
