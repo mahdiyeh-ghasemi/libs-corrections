@@ -1,0 +1,16 @@
+averaging:
+  outlier_method: none
+smoothing:
+  enabled: false
+baseline:
+  enabled: true
+  lam: 100000
+  p: 0.01
+peaks:
+  min_snr: 8.0
+  instrument_fwhm_nm: 8.0
+  cluster_nm: 60.0
+  half_window_nm: 40.0
+plasma:
+  lines_file: null
+  compute_temperature: false
