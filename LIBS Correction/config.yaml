@@ -1,0 +1,55 @@
+# LIBS pipeline settings. Turn each section on/off with `enabled`.
+dark_response:
+  enabled: false
+  dark_file: null          # two-column CSV: wavelength, dark
+  response_file: null      # two-column CSV: wavelength, R(lambda)
+
+wavelength_calibration:
+  enabled: false
+  measured_lines_nm: []
+  true_lines_nm: []
+  order: 1
+
+averaging:
+  outlier_method: mad      # mad (robust, recommended) | sigma | grubbs | none
+  k: 3.5
+  alpha: 0.05
+
+smoothing:
+  enabled: true
+  window: 7
+  order: 3
+
+baseline:
+  enabled: true
+  lam: 100000                 # larger = smoother baseline
+  p: 0.01
+
+peaks:
+  min_snr: 5.0
+  instrument_fwhm_nm: 0.05
+  cluster_nm: 0.6
+  half_window_nm: 0.6
+
+deconvolution:
+  enabled: false
+  fwhm_nm: 0.05
+  n_iter: 30
+
+self_absorption:
+  enabled: false           # needs stark_w_nm and sa_alpha columns in the line table
+
+plasma:
+  lines_file: data/nist_lines.csv
+  match_tol_nm: 0.05
+  compute_temperature: true
+  ne_cm3: null             # if null, it is computed from the H-alpha width (when present)
+  use_halpha: true
+  T_K: null
+  saha_boltzmann_element: null   # e.g. Fe
+  mcwhirter_dE_eV: null
+
+normalization:
+  enabled: false
+  mode: area               # area | max | ref_line
+  ref_line_nm: null

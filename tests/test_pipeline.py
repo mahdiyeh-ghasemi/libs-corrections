@@ -60,7 +60,7 @@ def test_full_pipeline(tmp_path):
     path, truth = make(str(tmp_path / "s.csv"))
     res = run(path, "config.yaml", str(tmp_path / "out"), plot=True)
     rep = res["report"]
-    assert rep["averaging"]["n_used"] < rep["averaging"]["n_total"]    # شات پرت حذف شد
+    assert rep["averaging"]["n_used"] < rep["averaging"]["n_total"]    # outlier shot was removed
     assert abs(rep["ne_cm3"] - truth["ne"]) / truth["ne"] < 0.25
     assert abs(rep["boltzmann_by_element"]["Fe"]["T_K"] - truth["T"]) / truth["T"] < 0.2
     assert (tmp_path / "out" / "corrected_spectrum.csv").exists()

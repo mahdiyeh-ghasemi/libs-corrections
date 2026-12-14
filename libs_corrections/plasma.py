@@ -1,4 +1,4 @@
-"""مرحله ۸: n_e، شرط McWhirter، نمودار بولتزمن و ساها–بولتزمن."""
+"""Step 8: n_e, McWhirter criterion, Boltzmann and Saha-Boltzmann plots."""
 import numpy as np
 from scipy.stats import linregress
 from .constants import KB_EV, KB_J, H, ME
@@ -15,22 +15,22 @@ def mcwhirter_ok(ne_cm3, T_K, dE_eV):
 
 
 def ne_from_stark_w(fwhm_nm, w_ref_nm):
-    """n_e = 1e16 · Δλ/(2w)  [cm^-3] (تقریب خطی، w در n_e=1e16 cm^-3)."""
+    """n_e = 1e16 · Δλ/(2w)  [cm^-3] (linear approximation, w given at n_e = 1e16 cm^-3)."""
     return 1e16 * fwhm_nm / (2.0 * w_ref_nm)
 
 
 def ne_from_halpha(fwhm_nm, c=1.098, expo=0.6822, ne_ref_m3=1e23):
     """
-    Hα (Gigosos–Cardeñoso نوع): Δλ_1/2[nm] = c·(n_e/1e23 m^-3)^expo  ⇒ n_e [cm^-3].
-    ⚠ ضرایب (c, expo) را با مرجع مورد نظر خود (و وابستگی به T) چک کنید.
-    پهنای ورودی باید قبلاً از پهنای دستگاه تصحیح شده باشد.
+    H-alpha (Gigosos-Cardenoso type): Δλ_1/2[nm] = c·(n_e/1e23 m^-3)^expo  ⇒ n_e [cm^-3].
+    WARNING: check the coefficients (c, expo) and their T dependence against your reference.
+    The input width must already be corrected for the instrument width.
     """
     ne_m3 = ne_ref_m3 * (fwhm_nm / c) ** (1.0 / expo)
     return ne_m3 * 1e-6
 
 
 def boltzmann_plot(I, wl_nm, g, A, Ek_eV):
-    """ln(Iλ/gA) در برابر E_k. T = -1/(kB·slope)."""
+    """ln(Iλ/gA) versus E_k. T = -1/(kB·slope)."""
     I, wl_nm, g, A, Ek_eV = map(lambda a: np.asarray(a, float), (I, wl_nm, g, A, Ek_eV))
     y = np.log(I * wl_nm / (g * A))
     fit = linregress(Ek_eV, y)
@@ -48,10 +48,10 @@ def _saha_term(T_K, ne_cm3):
 def saha_boltzmann_plot(I, wl_nm, g, A, Ek_eV, ion_stage, Eion_eV, ne_cm3,
                         T0=10000.0, tol=1.0, max_iter=100):
     """
-    خطوط خنثی (ion_stage=1) و یونی (=2) روی یک خط:
-      خنثی: x=E_k،  y=ln(Iλ/gA)
-      یونی: x=E_k+E_ion،  y=ln(Iλ/gA) − ln[2(2π m kT/h²)^{3/2}/n_e]
-    T به‌صورت تکراری همگرا می‌شود.
+    Neutral (ion_stage=1) and ionic (=2) lines on a single line:
+      neutral: x=E_k,  y=ln(I*lambda/gA)
+      ionic:   x=E_k+E_ion,  y=ln(I*lambda/gA) − ln[2(2π m kT/h²)^{3/2}/n_e]
+    T is converged iteratively.
     """
     I, wl_nm, g, A, Ek_eV, Eion_eV = map(lambda a: np.asarray(a, float),
                                           (I, wl_nm, g, A, Ek_eV, Eion_eV))

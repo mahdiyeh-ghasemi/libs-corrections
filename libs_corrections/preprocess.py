@@ -1,11 +1,11 @@
-"""مرحله ۱–۳: جریان تاریک، پاسخ طیفی، کالیبراسیون طول‌موج، میانگین‌گیری و حذف شات‌های پرت."""
+"""Steps 1-3: dark current, spectral response, wavelength calibration, averaging and outlier-shot removal."""
 import numpy as np
 from scipy.interpolate import interp1d
 from scipy import stats
 
 
 def subtract_dark_divide_response(wl, raw, dark=None, response=None, response_wl=None):
-    """I_corr = (I_raw - I_dark) / R.  response را می‌توان روی محور دیگری داد؛ درون‌یابی می‌شود."""
+    """I_corr = (I_raw - I_dark) / R.  The response may be given on another axis; it is interpolated."""
     y = np.asarray(raw, float).copy()
     if dark is not None:
         y = y - np.asarray(dark, float)
@@ -19,13 +19,13 @@ def subtract_dark_divide_response(wl, raw, dark=None, response=None, response_wl
 
 
 def calibrate_wavelength(wl, measured_lines, true_lines, order=1):
-    """λ_true = a0 + a1 λ + a2 λ² ... از روی چند خط مرجع. برمی‌گرداند (wl_جدید, ضرایب)."""
+    """λ_true = a0 + a1 λ + a2 λ² ... from several reference lines. Returns (new_wl, coefficients)."""
     coef = np.polyfit(measured_lines, true_lines, order)
     return np.polyval(coef, wl), coef
 
 
 def grubbs_outliers(x, alpha=0.05):
-    """آزمون Grubbs تکراری؛ ماسک True برای نقاط نگه‌داشته‌شده."""
+    """Iterative Grubbs test; returns a mask that is True for the kept points."""
     x = np.asarray(x, float)
     keep = np.ones(len(x), bool)
     while keep.sum() > 3:
@@ -47,8 +47,8 @@ def grubbs_outliers(x, alpha=0.05):
 
 def average_shots(shots, method="mad", k=3.5, alpha=0.05):
     """
-    shots: آرایه (N_نقطه_طیف × N_شات).
-    شدت کل هر شات را بررسی می‌کند، شات‌های پرت را حذف و میانگین/SD/RSD برمی‌گرداند.
+    shots: array (n_spectral_points x n_shots).
+    Checks the total intensity of each shot, drops outlier shots and returns mean/SD/RSD.
     """
     shots = np.asarray(shots, float)
     if shots.ndim == 1:

@@ -1,33 +1,34 @@
 # libs-corrections
 
-پایتونِ معادل مراحل پردازش و اصلاح طیف LIBS در Origin: جریان تاریک و پاسخ طیفی، کالیبراسیون طول‌موج، میانگین‌گیری و حذف شات پرت، هموارسازی، خط پایه، فیت Voigt و Deconvolution، خودجذبی، LTE (McWhirter، n_e، بولتزمن، ساها–بولتزمن)، نرمال‌سازی، LOD، PCA و PLS.
+A Python equivalent of the Origin workflow for processing and correcting LIBS spectra: dark current and spectral response, wavelength calibration, averaging and outlier-shot removal, smoothing, baseline, Voigt fitting and deconvolution, self-absorption, LTE checks (McWhirter, n_e, Boltzmann, Saha-Boltzmann), normalization, LOD, PCA and PLS.
 
-## نصب
+## Install
 ```bash
 pip install -r requirements.txt
 ```
 
-## اجرا
+## Run
 ```bash
-python run_pipeline.py my_spectrum.csv --config config.yaml --out outputs
+python run_pipeline.py my_spectrum.txt --config config.yaml --out outputs
 ```
-فرمت ورودی: CSV که ستون اول طول‌موج (nm) و بقیه ستون‌ها شات‌ها هستند (یک ستون هم کافی است).
+Input format: a text/CSV file whose first column is wavelength (nm) and whose remaining columns are shots (a single intensity column is fine). Header and footer text lines are skipped automatically.
 
-خروجی‌ها در `outputs/`: `corrected_spectrum.csv`، `peaks.csv`، `matched_lines.csv`، `report.json`، `spectrum.png`، `boltzmann.png`.
+Outputs in `outputs/`: `corrected_spectrum.csv`, `peaks.csv`, `matched_lines.csv`, `report.json`, `spectrum.png`, `boltzmann.png`.
 
-## تست با طیف شبیه‌سازی‌شده
+## Test with a synthetic spectrum
 ```bash
 python examples/make_synthetic.py
 python run_pipeline.py examples/synthetic_spectrum.csv
 python -m pytest
 ```
 
-## نکات علمی مهم
-- `data/nist_lines.csv` فقط نمونه آموزشی است؛ g، A، E_k را از NIST ASD بگیرید.
-- ضرایب Hα (`ne_from_halpha`) و رابطه خودجذبی El Sherbini (`sa_factor_stark`) را با مقاله مرجع خودتان چک کنید.
-- پهنای Lorentz فیت Voigt به‌عنوان پهنای اشتارک استفاده می‌شود؛ پهنای دستگاه در بخش Gauss می‌آید.
-- اگر شرط McWhirter برقرار نبود، گزارش هشدار می‌دهد (اصلاح آن آزمایشگاهی است: delay/gate).
-- اثرات فاز (جامد/مایع/گاز) را نرم‌افزار حل نمی‌کند؛ فقط RSD و میانگین‌گیری آن را نشان می‌دهد.
+## Important scientific notes
+- `data/nist_lines.csv` is only an illustrative sample; take g, A and E_k from the NIST ASD.
+- Check the H-alpha coefficients (`ne_from_halpha`) and the El Sherbini self-absorption relation (`sa_factor_stark`) against your reference paper.
+- The Lorentzian width of the Voigt fit is used as the Stark width; the instrument width enters through the Gaussian part.
+- If the McWhirter criterion is not satisfied, the report issues a warning (the fix is experimental: delay/gate time).
+- Sample-phase effects (solid/liquid/gas) cannot be solved in software; the pipeline only shows them through RSD and averaging.
+- For non-LIBS data (e.g. Raman), use a dedicated config such as `config_raman.yaml` with the plasma section disabled.
 
-## ساختار
-`libs_corrections/` شامل `preprocess, baseline, peaks, selfabs, plasma, calibration, pipeline`.
+## Structure
+`libs_corrections/` contains `preprocess`, `baseline`, `peaks`, `selfabs`, `plasma`, `calibration`, `pipeline` and `io`.

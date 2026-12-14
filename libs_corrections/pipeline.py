@@ -1,4 +1,4 @@
-"""خط لوله کامل: از فایل طیف خام تا طیف اصلاح‌شده + گزارش."""
+"""Full pipeline: from a raw spectrum file to a corrected spectrum plus a report."""
 import json
 from pathlib import Path
 
@@ -16,7 +16,7 @@ def load_config(path):
 
 
 def _match_lines(fits, table, tol_nm):
-    """هر پیک فیت‌شده را به نزدیک‌ترین خط جدول NIST (در tol_nm) نسبت می‌دهد."""
+    """Assign each fitted peak to the nearest line in the NIST table (within tol_nm)."""
     rows = []
     wl_tab = table["wavelength_nm"].to_numpy(float)
     for p in fits:
@@ -36,7 +36,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
     report["input"] = dict(n_points=len(wl), n_shots=shots.shape[1],
                            wl_range_nm=[float(wl.min()), float(wl.max())])
 
-    # ۱) تاریک + پاسخ طیفی
+    # 1) dark + spectral response
     c = cfg.get("dark_response", {})
     dark = resp = None
     if c.get("enabled") and c.get("dark_file"):
@@ -50,7 +50,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
                                  for i in range(shots.shape[1])])
         report["steps"].append("dark/response")
 
-    # ۲) کالیبراسیون طول‌موج
+    # 2) wavelength calibration
     c = cfg.get("wavelength_calibration", {})
     if c.get("enabled"):
         wl, coef = preprocess.calibrate_wavelength(wl, c["measured_lines_nm"], c["true_lines_nm"],
@@ -58,7 +58,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
         report["wavelength_calibration_coef"] = [float(x) for x in coef]
         report["steps"].append("wavelength calibration")
 
-    # ۳) میانگین‌گیری + پرت
+    # 3) averaging + outlier removal
     c = cfg.get("averaging", {})
     avg = preprocess.average_shots(shots, c.get("outlier_method", "mad"), c.get("k", 3.5),
                                    c.get("alpha", 0.05))
@@ -67,12 +67,12 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
                                median_RSD_pct=float(np.nanmedian(avg["rsd"])))
     report["steps"].append("averaging")
 
-    # ۴) هموارسازی
+    # 4) smoothing
     c = cfg.get("smoothing", {})
     y_s = baseline.smooth(y, c.get("window", 7), c.get("order", 3)) if c.get("enabled", True) else y
     report["steps"].append("smoothing")
 
-    # ۵) خط پایه / پیوستار
+    # 5) baseline / continuum
     c = cfg.get("baseline", {})
     if c.get("enabled", True):
         y_net, bg = baseline.remove_baseline(y_s, c.get("lam", 1e5), c.get("p", 0.01))
@@ -82,7 +82,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
     sigma = baseline.noise_sigma(y_net)
     report["noise_sigma"] = float(sigma)
 
-    # ۶) پیک‌ها + Voigt + Deconvolution
+    # 6) peaks + Voigt + deconvolution
     c = cfg.get("peaks", {})
     inst = c.get("instrument_fwhm_nm", 0.05)
     idx = peaks.detect_peaks(wl, y_net, c.get("min_snr", 5.0), sigma)
@@ -104,7 +104,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
 
     peaks_df = pd.DataFrame(fits)
 
-    # تطبیق با جدول خطوط
+    # match against the line table
     plasma_cfg = cfg.get("plasma", {})
     matched = pd.DataFrame()
     if plasma_cfg.get("lines_file") and len(peaks_df):
@@ -112,7 +112,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
         matched = _match_lines(fits, table, plasma_cfg.get("match_tol_nm", 0.05))
         report["n_matched_lines"] = int(len(matched))
 
-    # ۸) n_e
+    # 8) electron density n_e
     ne = plasma_cfg.get("ne_cm3")
     ne_src = "config" if ne else None
     ha = plasma_cfg.get("halpha_nm", 656.279)
@@ -125,7 +125,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
                 ne, ne_src = ne_h, "Halpha Stark width"
     report["ne_cm3"], report["ne_source"] = ne, ne_src
 
-    # ۷) خودجذبی
+    # 7) self-absorption
     sa_cfg = cfg.get("self_absorption", {})
     if sa_cfg.get("enabled") and len(matched) and ne:
         sa_vals = []
@@ -144,7 +144,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
         matched["SA"] = 1.0
         matched["area_corr"] = matched["area"]
 
-    # ۸) T، McWhirter
+    # 8) temperature, McWhirter
     if len(matched) and plasma_cfg.get("compute_temperature", True):
         col = "area_corr"
         temps = {}
@@ -176,11 +176,11 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
             report["mcwhirter"] = dict(satisfied=ok, limit_cm3=float(lim), dE_eV=float(dE))
             if not ok:
                 report["warnings"].append(
-                    "شرط McWhirter برقرار نیست؛ LTE مشکوک است (تأخیر/گیت را در آزمایش تغییر دهید).")
+                    "McWhirter criterion not satisfied: LTE is questionable (consider changing the delay/gate time in the experiment).")
     elif plasma_cfg.get("compute_temperature", True):
-        report["warnings"].append("جدول خطوط (lines_file) داده نشده یا خطی تطبیق نخورد؛ T و LTE محاسبه نشد.")
+        report["warnings"].append("No line table (lines_file) given or no line matched: temperature and LTE check were not computed.")
 
-    # ۹) نرمال‌سازی
+    # 9) normalization
     c = cfg.get("normalization", {})
     y_out = y_net
     if c.get("enabled"):
@@ -193,7 +193,7 @@ def run(spectrum_path, config, outdir="outputs", plot=True):
             y_out = calibration.normalize(y_net, mode, wl=wl)
         report["steps"].append(f"normalization ({mode})")
 
-    # خروجی‌ها
+    # outputs
     df = pd.DataFrame(dict(wavelength_nm=wl, mean_raw=y, smoothed=y_s, baseline=bg,
                            corrected=y_net, normalized=y_out, std_shots=avg["std"], rsd_pct=avg["rsd"]))
     if y_dec is not None:

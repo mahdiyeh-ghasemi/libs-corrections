@@ -1,4 +1,4 @@
-"""ساخت طیف شبیه‌سازی‌شده (خطوط Fe با توزیع بولتزمن + Hα اشتارکی + پیوستار + نویز + شات پرت)."""
+"""Build a synthetic spectrum (Boltzmann-distributed Fe lines + Stark-broadened H-alpha + continuum + noise + one outlier shot)."""
 import numpy as np
 import pandas as pd
 from scipy.special import voigt_profile
@@ -26,7 +26,7 @@ def make(path="examples/synthetic_spectrum.csv", T=10000.0, ne_cm3=1e16, n_shots
     for k in range(n_shots):
         scale = rng.normal(1.0, 0.08)
         if k == n_shots - 1:
-            scale = 3.0          # شات پرت
+            scale = 3.0          # outlier shot
         cols[f"shot{k+1}"] = scale * (clean + cont) + rng.normal(0, 0.0006, wl.size)
     pd.DataFrame(cols).to_csv(path, index=False)
     return path, dict(T=T, ne=ne_cm3)

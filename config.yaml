@@ -1,8 +1,8 @@
-# تنظیمات خط لوله LIBS؛ هر بخش را با enabled روشن/خاموش کنید.
+# LIBS pipeline settings. Turn each section on/off with `enabled`.
 dark_response:
   enabled: false
-  dark_file: null          # CSV دو ستونه: wavelength, dark
-  response_file: null      # CSV دو ستونه: wavelength, R(λ)
+  dark_file: null          # two-column CSV: wavelength, dark
+  response_file: null      # two-column CSV: wavelength, R(lambda)
 
 wavelength_calibration:
   enabled: false
@@ -11,7 +11,7 @@ wavelength_calibration:
   order: 1
 
 averaging:
-  outlier_method: mad      # mad (مقاوم، پیشنهادی) | sigma | grubbs | none
+  outlier_method: mad      # mad (robust, recommended) | sigma | grubbs | none
   k: 3.5
   alpha: 0.05
 
@@ -22,7 +22,7 @@ smoothing:
 
 baseline:
   enabled: true
-  lam: 100000                 # بزرگ‌تر = خط پایه هموارتر
+  lam: 100000                 # larger = smoother baseline
   p: 0.01
 
 peaks:
@@ -37,16 +37,16 @@ deconvolution:
   n_iter: 30
 
 self_absorption:
-  enabled: false           # نیاز به ستون‌های stark_w_nm و sa_alpha در جدول خطوط
+  enabled: false           # needs stark_w_nm and sa_alpha columns in the line table
 
 plasma:
   lines_file: data/nist_lines.csv
   match_tol_nm: 0.05
   compute_temperature: true
-  ne_cm3: null             # اگر ندهید، از پهنای Hα (در صورت وجود) حساب می‌شود
+  ne_cm3: null             # if null, it is computed from the H-alpha width (when present)
   use_halpha: true
   T_K: null
-  saha_boltzmann_element: null   # مثلاً Fe
+  saha_boltzmann_element: null   # e.g. Fe
   mcwhirter_dE_eV: null
 
 normalization:

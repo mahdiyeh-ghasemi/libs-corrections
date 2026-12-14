@@ -1,4 +1,4 @@
-"""مرحله ۹: نرمال‌سازی، منحنی کالیبراسیون، LOD/LOQ، PCA و PLS."""
+"""Step 9: normalization, calibration curve, LOD/LOQ, PCA and PLS."""
 import numpy as np
 from scipy.stats import linregress
 
@@ -15,7 +15,7 @@ def normalize(y, mode="area", ref_idx=None, wl=None):
 
 
 def calibration_curve(conc, signal, blank_signals=None):
-    """I = S·C + b ؛ LOD=3σ_b/S ، LOQ=10σ_b/S (σ_b از بلانک؛ وگرنه خطای عرض از مبدأ)."""
+    """I = S*C + b; LOD = 3*sigma_b/S, LOQ = 10*sigma_b/S (sigma_b from blanks, otherwise from the fit residuals)."""
     fit = linregress(conc, signal)
     if blank_signals is not None and len(blank_signals) > 1:
         sb = np.std(blank_signals, ddof=1)
@@ -34,7 +34,7 @@ def pca(X, n_components=3):
 
 
 def pls_calibration(X, y, max_components=10, cv=5):
-    """PLS با انتخاب تعداد مؤلفه بر پایه RMSECV. X: (نمونه × طول‌موج)."""
+    """PLS with the number of components chosen by RMSECV. X: (samples x wavelengths)."""
     from sklearn.cross_decomposition import PLSRegression
     from sklearn.model_selection import cross_val_predict
     X, y = np.asarray(X, float), np.asarray(y, float)

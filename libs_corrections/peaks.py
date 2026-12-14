@@ -1,4 +1,4 @@
-"""مرحله ۶: پیدا کردن پیک، فیت Voigt چندپیکی، حذف پهنای دستگاه، Deconvolution."""
+"""Step 6: peak finding, multi-peak Voigt fitting, instrument-width removal, deconvolution."""
 import numpy as np
 from scipy.signal import find_peaks, fftconvolve
 from scipy.special import voigt_profile
@@ -8,7 +8,7 @@ FWHM_G_FACTOR = 2.0 * np.sqrt(2.0 * np.log(2.0))
 
 
 def voigt_fwhm(fL, fG):
-    """تقریب Olivero–Longbothum."""
+    """Olivero-Longbothum approximation."""
     return 0.5346 * fL + np.sqrt(0.2166 * fL**2 + fG**2)
 
 
@@ -21,7 +21,7 @@ def detect_peaks(wl, y, min_snr=5.0, sigma=None, min_distance_pts=3, prominence=
 
 
 def _multi_voigt(x, *p):
-    """p = [c0, c1, (A, x0, sigma, gamma)*n]   A = مساحت."""
+    """p = [c0, c1, (A, x0, sigma, gamma)*n]   A = area."""
     y = p[0] + p[1] * (x - x.mean())
     for i in range(2, len(p), 4):
         A, x0, s, g = p[i:i + 4]
@@ -32,8 +32,8 @@ def _multi_voigt(x, *p):
 def fit_voigt_clusters(wl, y, peak_idx, cluster_nm=0.6, half_window_nm=0.6,
                        inst_fwhm_nm=0.05):
     """
-    پیک‌های نزدیک هم (< cluster_nm) با هم فیت می‌شوند (جداسازی خطوط هم‌پوشان).
-    خروجی: لیست دیکشنری با x0، مساحت، fG، fL، FWHM_Voigt و خطای فیت.
+    Peaks closer than cluster_nm are fitted together (separation of overlapping lines).
+    Returns a list of dicts with x0, area, fG, fL, FWHM_Voigt and fit quality.
     """
     wl = np.asarray(wl, float)
     y = np.asarray(y, float)
@@ -80,7 +80,7 @@ def fit_voigt_clusters(wl, y, peak_idx, cluster_nm=0.6, half_window_nm=0.6,
 
 
 def remove_instrument_width(fwhm_meas, fwhm_inst, kind="gauss"):
-    """Gauss: Δλ_true² = Δλ_meas² − Δλ_inst². Lorentz: تفاضل خطی."""
+    """Gauss: Δλ_true² = Δλ_meas² − Δλ_inst². Lorentz: linear difference."""
     if kind == "gauss":
         v = fwhm_meas**2 - fwhm_inst**2
         return np.sqrt(v) if v > 0 else 0.0
@@ -92,7 +92,7 @@ def doppler_fwhm(wl0_nm, T_K, mass_amu):
 
 
 def richardson_lucy(measured, psf, n_iter=30):
-    """f^{k+1} = f^k · [ (g / (f^k ⊗ h)) ⊗ h* ]. روی طیف یک‌بعدی با نمونه‌برداری یکنواخت."""
+    """f^{k+1} = f^k · [ (g / (f^k ⊗ h)) ⊗ h* ]. For a 1-D spectrum on a uniform grid."""
     g = np.clip(np.asarray(measured, float), 0, None)
     h = np.asarray(psf, float)
     h = h / h.sum()

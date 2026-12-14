@@ -1,5 +1,5 @@
-# نمونه آموزشی (برای تست). برای کار واقعی مقادیر را از NIST ASD بگیرید و بررسی کنید.
-# ion_stage: 1=خنثی، 2=یون یک‌بار یونیده. A بر حسب s^-1. stark_w_nm و sa_alpha اختیاری‌اند.
+# Illustrative sample (for testing only). For real work take and verify the values from the NIST ASD.
+# ion_stage: 1 = neutral, 2 = singly ionized. A in s^-1. stark_w_nm and sa_alpha are optional.
 element,ion_stage,wavelength_nm,g,A,Ek_eV,Eion_eV,stark_w_nm,sa_alpha
 Fe,1,371.994,13,1.62e7,3.33,7.902,,
 Fe,1,373.486,11,9.0e7,4.18,7.902,,
